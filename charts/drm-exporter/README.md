@@ -83,7 +83,7 @@ them as the structured `config.*` values below, each mapping to a
 
 ## Maintainers
 
-| Name | Email | Url |
+| Name | Email | URL |
 | ---- | ------ | --- |
 | home-operations | <contact@home-operations.com> |  |
 
