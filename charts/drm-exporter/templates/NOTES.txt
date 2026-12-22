@@ -1,7 +1,7 @@
 drm-exporter is installed as a DaemonSet in namespace {{ .Release.Namespace }}.
 
 It exposes Prometheus metrics on port {{ .Values.config.port }} at /metrics, one pod
-per node, with a /health endpoint for probes.
+per node, with /healthz and /readyz endpoints for probes.
 
 Check the rollout:
 

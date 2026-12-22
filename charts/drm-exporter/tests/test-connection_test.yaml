@@ -3,7 +3,7 @@ templates:
   - tests/test-connection.tpl
   - _helpers.tpl
 tests:
-  - it: is a helm test hook pod running the pinned curl image against /health
+  - it: is a helm test hook pod running the pinned curl image against /healthz
     template: tests/test-connection.tpl
     asserts:
       - isKind:
@@ -19,4 +19,4 @@ tests:
           pattern: '^mirror\.gcr\.io/curlimages/curl:'
       - contains:
           path: spec.containers[0].args
-          content: http://RELEASE-NAME-drm-exporter:8081/health
+          content: http://RELEASE-NAME-drm-exporter:8081/healthz
