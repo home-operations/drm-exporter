@@ -2,7 +2,7 @@
 name = "drm-exporter"
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.97.0"
+rust-version = "1.100.1"
 license = "AGPL-3.0-only"
 description = "Prometheus exporter for Intel and AMD GPU utilization, memory, power, and thermals"
 repository = "https://github.com/home-operations/drm-exporter"
@@ -23,19 +23,18 @@ ctrlc = { version = "3.5.2", features = ["termination"] }
 # OpenTelemetry metrics API and expose a Prometheus pull endpoint via
 # opentelemetry-prometheus -> a prometheus Registry. Same stack as kopiur;
 # Renovate tracks these versions per-repo.
-# Pull-only (no OTLP push), so no async runtime is needed; tiny_http serves
-# /metrics + /health synchronously.
 opentelemetry = { version = "0.33", features = ["metrics"] }
 opentelemetry_sdk = { version = "0.33", features = ["metrics"] }
 opentelemetry-prometheus = "0.33"
 prometheus = "0.14"
-tiny_http = "0.12"
+# Serves /metrics + the health endpoints, like kopiur; only plain HTTP/1 routing
+# is used, so the default features stay off.
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio"] }
 tracing = "0.1.44"
 tracing-subscriber = { version = "0.3.23", features = ["env-filter"] }
 # Optional OTLP metric push (plaintext gRPC, matching kopiur), enabled at runtime
-# by OTEL_EXPORTER_OTLP_ENDPOINT. The gRPC exporter's tonic channel needs a tokio
-# runtime, which Telemetry creates only when OTLP is configured — the default
-# Prometheus-pull path stays fully synchronous.
+# by OTEL_EXPORTER_OTLP_ENDPOINT. The gRPC exporter's tonic channel gets its own
+# tokio runtime, which Telemetry creates only when OTLP is configured.
 opentelemetry-otlp = { version = "0.33", default-features = false, features = ["grpc-tonic", "metrics"] }
 tokio = { version = "1", default-features = false, features = ["rt-multi-thread", "net", "time"] }
 

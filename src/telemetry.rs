@@ -6,10 +6,10 @@
 //! when `OTEL_EXPORTER_OTLP_ENDPOINT` is set — metrics are *also* pushed over
 //! OTLP/gRPC (plaintext, like kopiur).
 //!
-//! The default (no OTLP endpoint) path is fully synchronous. OTLP/gRPC needs a
-//! tokio runtime for its tonic channel, so [`Telemetry`] creates a small one
-//! **only** when OTLP is configured and keeps it alive for the channel's
-//! lifetime; the metrics SDK's `PeriodicReader` runs the export on its own thread.
+//! OTLP/gRPC needs a tokio runtime for its tonic channel, so [`Telemetry`]
+//! creates a small one **only** when OTLP is configured and keeps it alive for the
+//! channel's lifetime; the metrics SDK's `PeriodicReader` runs the export on its
+//! own thread.
 //!
 //! `opentelemetry-prometheus` adds an `otel_scope_name` label to every series and
 //! a `target_info` metric; these are harmless to the `drm_*{device=…}` queries the
