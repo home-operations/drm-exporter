@@ -14,13 +14,13 @@ spec:
       image: {{ include "drm-exporter.testImage" . | quote }}
       imagePullPolicy: {{ .Values.tests.image.pullPolicy }}
       command: ["curl"]
-      # Hit /health (the exporter's lightweight liveness endpoint) through the
+      # Hit /healthz (the exporter's lightweight liveness endpoint) through the
       # Service, confirming the DaemonSet is up and serving.
       args:
         - --fail
         - --silent
         - --show-error
-        - http://{{ include "drm-exporter.fullname" . }}:{{ .Values.config.port }}/health
+        - http://{{ include "drm-exporter.fullname" . }}:{{ .Values.config.port }}/healthz
       securityContext:
         allowPrivilegeEscalation: false
         readOnlyRootFilesystem: true
