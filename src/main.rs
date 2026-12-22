@@ -21,8 +21,13 @@ use std::sync::mpsc::{self, RecvTimeoutError};
 use std::thread;
 use std::time::Duration;
 
-use anyhow::{Context, Result, anyhow};
+use anyhow::{Context, Result};
+use axum::Router;
+use axum::http::header::CONTENT_TYPE;
+use axum::routing::get;
 use clap::Parser;
+use prometheus::Registry;
+use tokio::net::TcpListener;
 use tracing::{info, warn};
 use tracing_subscriber::EnvFilter;
 use tracing_subscriber::filter::LevelFilter;
@@ -62,10 +67,15 @@ fn main() -> Result<()> {
     let metrics = Metrics::new(telemetry.meter());
 
     let addr = SocketAddr::new(args.address, args.port);
-    let server = tiny_http::Server::http(addr)
-        .map_err(|e| anyhow!("binding the metrics HTTP listener on {addr}: {e}"))?;
-    let registry = telemetry.registry();
-    thread::spawn(move || serve(server, &registry));
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_all()
+        .build()
+        .context("building the HTTP server runtime")?;
+    let listener = runtime
+        .block_on(TcpListener::bind(addr))
+        .with_context(|| format!("binding the metrics HTTP listener on {addr}"))?;
+    let app = router(telemetry.registry());
+    thread::spawn(move || runtime.block_on(async { axum::serve(listener, app).await }));
 
     let mut collector = Collector::new(&Options {
         devices: args.devices.clone(),
@@ -80,24 +90,21 @@ fn main() -> Result<()> {
     Ok(())
 }
 
-/// Serve the Prometheus exposition on every request except the health
+/// Serve the Prometheus exposition on every path except the health
 /// endpoints, which return `OK`. `/healthz` (liveness) and `/readyz`
 /// (readiness) follow the org pair standard — aliases here, the exporter has
-/// no serving condition beyond being up. Runs until the process exits.
-fn serve(server: tiny_http::Server, registry: &prometheus::Registry) {
-    for request in server.incoming_requests() {
-        let response = if matches!(request.url(), "/healthz" | "/readyz") {
-            tiny_http::Response::from_string("OK")
-        } else {
-            let header = tiny_http::Header::from_bytes(
-                &b"Content-Type"[..],
-                &b"text/plain; version=0.0.4"[..],
+/// no serving condition beyond being up.
+fn router(registry: Registry) -> Router {
+    let health = || async { "OK" };
+    Router::new()
+        .route("/healthz", get(health))
+        .route("/readyz", get(health))
+        .fallback(|| async move {
+            (
+                [(CONTENT_TYPE, "text/plain; version=0.0.4")],
+                render(&registry),
             )
-            .expect("static content-type header");
-            tiny_http::Response::from_data(render(registry)).with_header(header)
-        };
-        let _ = request.respond(response);
-    }
+        })
 }
 
 /// Refresh-and-record loop, exiting cleanly on SIGINT/SIGTERM so Kubernetes sees
@@ -142,4 +149,59 @@ fn init_tracing() {
         .with_env_filter(filter)
         .with_target(false)
         .init();
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::io::{Read, Write};
+    use std::net::TcpStream;
+
+    fn request(addr: SocketAddr, path: &str) -> String {
+        let mut stream = TcpStream::connect(addr).expect("connect");
+        stream
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .expect("set read timeout");
+        write!(
+            stream,
+            "GET {path} HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n"
+        )
+        .expect("send request");
+        let mut response = String::new();
+        stream.read_to_string(&mut response).expect("read response");
+        response
+    }
+
+    #[test]
+    fn serves_health_endpoints_and_metrics_on_every_other_path() {
+        let registry = Registry::new();
+        let gauge = prometheus::Gauge::new("drm_probe", "probe").expect("gauge");
+        registry.register(Box::new(gauge)).expect("register");
+
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .enable_all()
+            .build()
+            .expect("runtime");
+        let listener = runtime
+            .block_on(TcpListener::bind("127.0.0.1:0"))
+            .expect("bind");
+        let addr = listener.local_addr().expect("local addr");
+        let app = router(registry);
+        thread::spawn(move || runtime.block_on(async { axum::serve(listener, app).await }));
+
+        for path in ["/healthz", "/readyz"] {
+            let response = request(addr, path);
+            assert!(response.starts_with("HTTP/1.1 200 OK\r\n"), "{response}");
+            assert!(response.ends_with("\r\n\r\nOK"), "{response}");
+        }
+        for path in ["/metrics", "/", "/anything/else"] {
+            let response = request(addr, path);
+            assert!(response.starts_with("HTTP/1.1 200 OK\r\n"), "{response}");
+            assert!(
+                response.contains("content-type: text/plain; version=0.0.4\r\n"),
+                "{response}"
+            );
+            assert!(response.contains("drm_probe 0"), "{response}");
+        }
+    }
 }

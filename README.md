@@ -47,11 +47,9 @@ Metrics are instrumented on the OpenTelemetry API and exposed through
 `opentelemetry-prometheus` + the `prometheus` crate — the same stack as the
 org's other Rust project (kopiur). Set `OTEL_EXPORTER_OTLP_ENDPOINT` to _also_
 push metrics over OTLP/gRPC (plaintext, like kopiur); leave it unset for
-Prometheus pull only, in which case no async runtime is created (the OTLP path
-spins up a small tokio runtime just for the tonic channel when enabled). As a
-consequence of the OTel→Prometheus bridge, every series also carries an
-`otel_scope_name` label and a `target_info` metric is exposed; neither affects
-the `drm_*` queries the bundled dashboard uses.
+Prometheus pull only. As a consequence of the OTel→Prometheus bridge, every
+series also carries an `otel_scope_name` label and a `target_info` metric is
+exposed; neither affects the `drm_*` queries the bundled dashboard uses.
 
 ## Configuration
 
