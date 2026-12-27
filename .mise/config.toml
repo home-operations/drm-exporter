@@ -9,7 +9,7 @@
 min_version = "2026.11.1"
 
 [tools]
-rust = { version = "1.100.1", components = "rustfmt,clippy,llvm-tools-preview" }
+rust = { version = "1.101.0", components = "rustfmt,clippy,llvm-tools-preview" }
 lefthook = "2.3.3"
 # The shared home-operations/.github lefthook hooks format with oxfmt and lint
 # staged shell scripts with shellcheck; pin both so the hooks resolve a binary.
