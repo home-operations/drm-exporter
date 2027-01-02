@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.3.8](https://github.com/home-operations/drm-exporter/compare/0.3.7...0.3.8) (2027-01-02)
+
+
+### Miscellaneous Chores
+
+* **github-action:** update action codecov/codecov-action (v7.1.1 → v7.2.0) ([#247](https://github.com/home-operations/drm-exporter/issues/247)) ([0088e92](https://github.com/home-operations/drm-exporter/commit/0088e92381591c06f11956f4c47ae9317256875f))
+* **github-action:** update action jdx/mise-action (v5.6.2 → v5.7.0) ([#249](https://github.com/home-operations/drm-exporter/issues/249)) ([8f56ecd](https://github.com/home-operations/drm-exporter/commit/8f56ecd9266160cf09938af948e3287f541f4d1b))
+* **github-action:** update action jdx/mise-action (v5.7.0 → v5.7.1) ([#252](https://github.com/home-operations/drm-exporter/issues/252)) ([733202f](https://github.com/home-operations/drm-exporter/commit/733202f53dc954845b4863b27d711a49723208f2))
+* **github-action:** update action jdx/mise-action (v5.7.1 → v5.8.0) ([#254](https://github.com/home-operations/drm-exporter/issues/254)) ([d2ea8bd](https://github.com/home-operations/drm-exporter/commit/d2ea8bd714356a6776b6926afd5f6380f89288b0))
+* **github-action:** update action zizmorcore/zizmor-action (v0.9.2 → v0.10.0) ([#256](https://github.com/home-operations/drm-exporter/issues/256)) ([f51bbc5](https://github.com/home-operations/drm-exporter/commit/f51bbc53a4b519442e26013c6c21d00e919d01bd))
+* **mise:** update tool github:oxc-project/oxc (0.84.0 → 0.85.0) ([#253](https://github.com/home-operations/drm-exporter/issues/253)) ([50ab7f8](https://github.com/home-operations/drm-exporter/commit/50ab7f8d375e1d7d1a10e173b162ed241c61a351))
+* **mise:** update tool rust (1.100.1 → 1.101.0) ([#250](https://github.com/home-operations/drm-exporter/issues/250)) ([2908217](https://github.com/home-operations/drm-exporter/commit/2908217c6a267a03f3788fc3715565d225b61b34))
+* **mise:** update tool zizmor (1.33.1 → 1.34.0) ([#257](https://github.com/home-operations/drm-exporter/issues/257)) ([fba36d8](https://github.com/home-operations/drm-exporter/commit/fba36d87bce745c32dbe66f1c648d596ef311c4f))
+* **rust:** update crate anyhow (1.0.105 → 1.0.106) ([#255](https://github.com/home-operations/drm-exporter/issues/255)) ([884b153](https://github.com/home-operations/drm-exporter/commit/884b15304baf43b85d4549aafbaff429ae57cd87))
+* **rust:** update crate anyhow (1.0.106 → 1.0.107) ([#258](https://github.com/home-operations/drm-exporter/issues/258)) ([ec292d9](https://github.com/home-operations/drm-exporter/commit/ec292d984c0218949f50c8df460f42c474e667e5))
+* **rust:** update crate mimalloc to v3 ([#246](https://github.com/home-operations/drm-exporter/issues/246)) ([c8d80f4](https://github.com/home-operations/drm-exporter/commit/c8d80f40d70f5ce30ab3922c229e1fe221da16ad))
+* **rust:** update crate tokio (1.55.0 → 1.55.1) ([#251](https://github.com/home-operations/drm-exporter/issues/251)) ([468caa2](https://github.com/home-operations/drm-exporter/commit/468caa2f71198b49df02cf694ae245ec25ecb615))
+
 ## [0.3.7](https://github.com/home-operations/drm-exporter/compare/0.3.6...0.3.7) (2026-12-22)
 
 
